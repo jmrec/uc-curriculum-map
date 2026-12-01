@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Store guideline: 96x96 artwork inside 16px transparent padding. -->
+  <rect x="16" y="16" width="96" height="96" rx="20" fill="#1f5f7a"/>
+  <g fill="none" stroke-linecap="round">
+    <path d="M38 46 C52 46 52 64 64 64" stroke="#9ec9db" stroke-width="5"/>
+    <path d="M38 82 C52 82 52 64 64 64" stroke="#f3a48f" stroke-width="7"/>
+    <path d="M64 64 C76 64 76 46 90 46" stroke="#f3a48f" stroke-width="7"/>
+    <path d="M64 64 C76 64 76 82 90 82" stroke="#9ec9db" stroke-width="5"/>
+  </g>
+  <g stroke="#1f5f7a" stroke-width="3">
+    <circle cx="38" cy="46" r="8" fill="#ffffff"/>
+    <circle cx="38" cy="82" r="9" fill="#f08a74"/>
+    <circle cx="64" cy="64" r="9" fill="#f08a74"/>
+    <circle cx="90" cy="46" r="9" fill="#f08a74"/>
+    <circle cx="90" cy="82" r="8" fill="#ffffff"/>
+  </g>
+</svg>

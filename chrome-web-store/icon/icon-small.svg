@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">
+  <!-- Simplified for 16px: three nodes on the critical path. -->
+  <rect width="16" height="16" rx="3.5" fill="#1f5f7a"/>
+  <path d="M4 11 L8 6 L12 10" fill="none" stroke="#f3a48f" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="4" cy="11" r="2" fill="#f08a74"/>
+  <circle cx="8" cy="6" r="2" fill="#f08a74"/>
+  <circle cx="12" cy="10" r="2" fill="#ffffff"/>
+</svg>

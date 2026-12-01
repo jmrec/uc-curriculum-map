@@ -1,0 +1,43 @@
+# Chrome Web Store listing
+
+**Name:** Curriculum Map for UC Student Portal
+
+**Summary:** See which subjects hold up your graduation at UC, what failing one costs, and how to get back on track.
+
+**Category:** Education
+
+**Language:** English
+
+## Description
+
+See your University of the Cordilleras curriculum as a prerequisite map, and what each subject means for your graduation.
+
+Open your curriculum and residency evaluation on the student portal once. Then click the extension icon to see your map.
+
+- See every subject by term, with arrows to the subjects it unlocks.
+- Find the chain of subjects that can't slip without delaying graduation.
+- Track what you've passed, failed and have left, and when you'll finish.
+- Try "what if I fail this?" and see how late you'd graduate and how to catch up.
+- Fix missing or wrong prerequisites and share the fixes with classmates.
+
+Everything stays in your browser. No accounts, no servers, no tracking. Your name and student ID are never saved.
+
+Not affiliated with or endorsed by the University of the Cordilleras.
+
+## Dashboard Fields
+
+**Single purpose:** Shows UC students their prerequisite chains and how failing or retaking a subject affects their graduation, using portal pages they open.
+
+**Storage:** Saves the curriculum, evaluation and current term from the portal, plus the user's what-if changes. Stored locally only.
+
+**Host access (`https://mystudentportal.uc-bcf.edu.ph/*`):** Reads the curriculum, residency evaluation and menu pages when the user opens them. No other sites.
+
+**Remote code:** No.
+
+**Privacy practices:** No to every data category with all three certifications ticked. Privacy policy URL: a public link to `chrome-web-store/PRIVACY.md`.
+
+## Assets
+
+- Icon: `public/icon/128.png`
+- Screenshots (1280×800): `chrome-web-store/screenshots/*.png`
+- Promo tile (440×280, optional): `chrome-web-store/promo-440x280.png`
