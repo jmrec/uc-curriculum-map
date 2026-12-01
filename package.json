@@ -2,6 +2,7 @@
   "name": "curriculum-map",
   "description": "Prerequisite map and graduation planner for the UC student portal.",
   "private": true,
+  "license": "MIT",
   "version": "0.1.0",
   "type": "module",
   "scripts": {

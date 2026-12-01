@@ -143,3 +143,7 @@ flowchart BT
 ## Chrome Web Store
 
 Listing text, privacy policy, icons, screenshots and promo tile are in [chrome-web-store/](chrome-web-store/).
+
+## License
+
+[MIT](LICENSE)
