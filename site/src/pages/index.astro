@@ -1,0 +1,210 @@
+---
+import Base from '../layouts/Base.astro';
+import { links } from '../links';
+import Shot from '../components/Shot.astro';
+import FailChain from '../components/FailChain.astro';
+import map from '../../../chrome-web-store/screenshots/1-map.png';
+import whatIf from '../../../chrome-web-store/screenshots/2-what-if.png';
+import overview from '../../../chrome-web-store/screenshots/3-overview.png';
+import editLinks from '../../../chrome-web-store/screenshots/4-edit-links.png';
+
+const base = import.meta.env.BASE_URL;
+
+const features = [
+  {
+    image: whatIf,
+    crop: { x: 0.6766, y: 0.4725, w: 0.3234, h: 0.43 },
+    alt: 'A failed subject selected on the map, with its prerequisites, the subjects it unlocks, and ways to retake it and still finish on time.',
+    title: 'What if I fail this?',
+    text: "A failed subject doesn't always mean graduating late. Mark it as failed to see exactly how many terms it costs, and the fastest way to catch up: a retake, a petition or cross-enrollment.",
+  },
+  {
+    image: overview,
+    crop: { x: 0, y: 0.1675, w: 0.5, h: 0.1875 },
+    phoneCrop: { x: 0, y: 0.2575, w: 0.4844, h: 0.105 },
+    alt: 'The Progress section of the overview: 36 of 52 subjects passed, projected to finish in Fourth Year · First Term, and petition or cross-enroll in CC14, CIT4 and CC6 to finish in Third Year · Third Term instead.',
+    title: 'Your progress at a glance',
+    text: 'Subjects passed and left, your projected finishing term, the longest prerequisite chain, and which subjects would cost you terms if you failed them.',
+  },
+  {
+    image: editLinks,
+    crop: { x: 0.547, y: 0.3, w: 0.344, h: 0.206 },
+    alt: 'Editing the map: a dashed arrow added from capstone project 1 to capstone project 2, with an undo option.',
+    title: 'Fix what the portal leaves out',
+    text: 'Add a missing prerequisite or remove a wrong one. Export your fixes as a file or copy them as text so classmates can import them.',
+  },
+];
+
+const steps = [
+  {
+    title: 'Install the extension',
+    text: links.store ? 'From the Chrome Web Store.' : 'Coming soon to the Chrome Web Store. Until then, try the demo.',
+  },
+  {
+    title: 'Open two pages on the portal',
+    text: 'Your curriculum and your residency evaluation. Once is enough; open them again when your grades change.',
+  },
+  { title: 'Click the extension icon', text: 'Your map opens in a new tab.' },
+];
+
+const faq = [
+  {
+    q: 'Which programs does it work with?',
+    a: "Associate and bachelor's curricula on the student portal. It has been checked on several programs, including BS Information Technology, BS Computer Science, BS Data Science and Bachelor of Physical Education, but not every one. Master's and doctoral curricula use a different format and rarely list prerequisites, so they aren't supported.",
+    report: true,
+  },
+  {
+    q: 'Is it safe to use with my student account?',
+    a: "It only reads pages you open yourself while you're logged in. It never logs in, clicks or submits anything for you, and it sends nothing anywhere: everything stays in your browser. It isn't made or endorsed by the University of the Cordilleras.",
+  },
+  {
+    q: 'Is the projected finish official?',
+    a: 'No. It is an estimate from your curriculum and residency evaluation, assuming each subject is offered only in its usual term. Petitions also depend on enough students signing up. Check your plan with your adviser or the registrar.',
+  },
+  {
+    q: "What if the portal's prerequisites are wrong?",
+    a: 'Fix them on the map: add a missing prerequisite or remove a wrong one. Export your fixes as a file or copy them as text, and classmates can import them.',
+  },
+  {
+    q: 'Can I use it on my phone?',
+    a: 'The extension needs Chrome on a laptop or desktop computer. The demo works on a phone, though the map is easier to read on a bigger screen.',
+  },
+  {
+    q: 'Does it cost anything?',
+    a: "No. It's free and open source under the MIT license.",
+  },
+];
+
+const button = 'inline-block rounded-lg border px-4 py-2.5 font-medium no-underline';
+const primary = 'border-accent bg-accent text-page';
+const secondary = 'border-line bg-surface text-ink';
+const demoButton = `${secondary} sm:border-accent sm:bg-accent sm:text-page`;
+---
+
+<Base
+  title="Curriculum Map for UC Student Portal"
+  description="A Chrome extension that shows UC students which subjects hold up their graduation, what failing one costs, and how to get back on track."
+>
+  <section class="grid items-center gap-10 pt-14 pb-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,30rem)] lg:gap-14">
+    <div>
+      <h1 class="text-[clamp(2rem,5vw,3rem)] leading-tight font-bold tracking-tight">
+        See which subjects hold up your graduation.
+      </h1>
+      <p class="mt-4 text-lg text-muted">
+        A free Chrome extension for University of the Cordilleras students. It reads your curriculum
+        from the student portal and turns it into a map of what unlocks what.
+      </p>
+      <div class="mt-7 flex flex-wrap items-center gap-x-5 gap-y-3">
+        <button type="button" id="send-link" class:list={[button, primary, 'cursor-pointer sm:hidden']}>
+          Send yourself the link
+        </button>
+        {links.store && (
+          <a class:list={[button, primary, 'max-sm:hidden']} href={links.store}>
+            Add to Chrome
+          </a>
+        )}
+        <a class:list={[button, links.store ? secondary : demoButton]} href={`${base}demo/`}>
+          Try the demo
+        </a>
+        {!links.store && <span class="text-muted max-sm:hidden">Chrome Web Store listing coming soon</span>}
+      </div>
+      <input
+        id="share-url"
+        type="text"
+        readonly
+        hidden
+        aria-label="Link to this page"
+        class="mt-3 w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm"
+      />
+      <span id="send-status" class="sr-only" aria-live="polite"></span>
+      <p class="mt-4 text-sm text-muted">
+        Works in Chrome on a laptop or desktop computer.{' '}
+        {!links.store && <span class="sm:hidden">The listing is coming soon to the Chrome Web Store.</span>}
+      </p>
+    </div>
+    <FailChain />
+  </section>
+
+  <section class="mt-10 grid gap-14 md:gap-16" aria-label="Features">
+    {
+      features.map((f) => (
+        <article class="group grid items-center gap-5 md:grid-cols-2 md:gap-12">
+          <Shot src={f.image} alt={f.alt} crop={f.crop} phoneCrop={f.phoneCrop} cropAlways class="justify-self-center md:group-even:order-2" />
+          <div>
+            <h2 class="mb-2 text-2xl leading-tight font-semibold">{f.title}</h2>
+            <p class="text-muted">{f.text}</p>
+          </div>
+        </article>
+      ))
+    }
+  </section>
+
+  <section class="mt-18 max-md:hidden" aria-labelledby="whole">
+    <h2 id="whole" class="text-2xl leading-tight font-semibold">The whole curriculum at once</h2>
+    <p class="mt-2 mb-5 max-w-2xl text-muted">
+      Every subject by term, with the longest prerequisite chain highlighted and each failed subject marked with the term it moves to.
+    </p>
+    <Shot
+      src={map}
+      alt="The prerequisite map: subjects arranged by term, with the longest chain of prerequisites highlighted and failed subjects marked with the term they move to."
+      crop={{ x: 0.45, y: 0.22, w: 0.3234, h: 0.205 }}
+      sizes="(min-width: 72rem) 69.5rem, calc(100vw - 2.5rem)"
+    />
+  </section>
+
+  <section class="mt-18" aria-labelledby="how">
+    <h2 id="how" class="text-2xl leading-tight font-semibold">How to use it</h2>
+    <ol class="mt-5 grid gap-x-8 gap-y-5 sm:grid-cols-3">
+      {
+        steps.map((s, i) => (
+          <li class="border-t-2 border-line pt-3">
+            <p class="font-semibold">
+              <span class="mr-1.5 text-accent tabular-nums">{i + 1}</span>
+              {s.title}
+            </p>
+            <p class="mt-1 text-muted">{s.text}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+
+  <section class="mt-18" aria-labelledby="faq">
+    <h2 id="faq" class="text-2xl leading-tight font-semibold">Questions</h2>
+    <dl class="mt-5 grid gap-x-12 gap-y-7 md:grid-cols-2">
+      {
+        faq.map((item) => (
+          <div>
+            <dt class="font-semibold">{item.q}</dt>
+            <dd class="mt-1 text-muted">
+              {item.a}
+              {item.report && (
+                <>
+                  {' '}If yours doesn't read correctly, <a href={links.issues}>report a problem</a>.
+                </>
+              )}
+            </dd>
+          </div>
+        ))
+      }
+    </dl>
+  </section>
+
+  <section class="mt-18 rounded-xl border border-accent/35 bg-accent/6 p-6">
+    <h2 class="mb-2 text-2xl leading-tight font-semibold">Your data stays in your browser</h2>
+    <p>
+      No accounts, no servers, no tracking. The extension only reads the portal's curriculum,
+      residency evaluation and menu pages, and never saves your name or student ID.{' '}
+      <a href={`${base}privacy/`}>Read the privacy policy</a>.
+    </p>
+  </section>
+</Base>
+
+<script>
+  import { wireSendLink } from '../lib/sendLink';
+
+  const button = document.getElementById('send-link') as HTMLButtonElement | null;
+  const field = document.getElementById('share-url') as HTMLInputElement | null;
+  const status = document.getElementById('send-status');
+  if (button && field && status) wireSendLink(button, field, status, location.origin + location.pathname);
+</script>

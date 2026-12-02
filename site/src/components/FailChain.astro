@@ -1,0 +1,505 @@
+---
+const terms = [
+  { year: 'Second Year', term: 'Second Term', now: false },
+  { year: 'Second Year', term: 'Third Term', now: true },
+  { year: 'Third Year', term: 'First Term', now: false },
+];
+
+const subjects = [
+  { id: 'cc14', code: 'CC14', name: 'web application development', moved: 'Y3 T2', movedLong: 'Third Year · Second Term', flag: false },
+  { id: 'cit4', code: 'CIT4', name: 'introduction to integrative programming and technologies', moved: 'Y3 T3', movedLong: 'Third Year · Third Term', flag: true },
+  { id: 'cc6', code: 'CC6', name: 'emerging technologies in it', moved: 'Y4 T1', movedLong: 'Fourth Year · First Term', flag: true },
+];
+---
+
+<figure class="chain" data-state="ontrack">
+  <figcaption class="sr-only">
+    Example from the demo: CC14 is a prerequisite of CIT4, which is a prerequisite of CC6. Failing CC14 moves all three a term later; petitioning or cross-enrolling keeps graduation on time.
+  </figcaption>
+
+  <p class="finish">
+    <span class="finish-label">Finish:</span>
+    <span class="swap">
+      <strong class="show-ontrack show-recovered">Third Year · Third Term</strong>
+      <strong class="show-failed">Fourth Year · First Term</strong>
+    </span>
+    <span class="swap">
+      <span class="tag tag-late show-failed">+1 term</span>
+      <span class="tag tag-ok show-recovered">on time</span>
+    </span>
+  </p>
+
+  <div class="cols">
+    {
+      terms.map((t) => (
+        <div class:list={['term', t.now && 'now']}>
+          <span>{t.year}</span>
+          <span>
+            {t.term}
+            {t.now && <span class="now-badge">now</span>}
+          </span>
+        </div>
+      ))
+    }
+    {
+      subjects.map((s, i) => (
+        <div class={`node n-${s.id}`} title={s.name}>
+          <div class="node-top">
+            <span class="code">{s.code}</span>
+            {s.id === 'cc14' && <span class="failed-tag">failed</span>}
+            {s.flag && (
+              <span class="flag" aria-hidden="true">
+                !
+              </span>
+            )}
+            <span class="swap mark">
+              <span class="moved show-failed" title={`Moves to ${s.movedLong}`}>
+                → {s.moved}
+                <span class="sr-only">, moves to {s.movedLong}</span>
+              </span>
+              <span class="rescued show-recovered">petition</span>
+            </span>
+          </div>
+          <div class="name">{s.name}</div>
+          {i < subjects.length - 1 && (
+            <svg class="arrow" viewBox="0 0 24 10" aria-hidden="true">
+              <path d="M0 5H21M16 1l5 4-5 4" />
+            </svg>
+          )}
+        </div>
+      ))
+    }
+  </div>
+
+  <p class="legend" aria-hidden="true">
+    <span><span class="swatch passed"></span>passed</span>
+    <span><span class="swatch failed"></span>failed</span>
+    <span><span class="swatch upcoming"></span>not yet taken</span>
+  </p>
+
+  <div class="swap notes">
+    <p class="show-ontrack">CC14 unlocks CIT4, which unlocks CC6.</p>
+    <p class="show-failed">Failing CC14 pushes CIT4 and CC6 back too.</p>
+    <p class="show-recovered recover">CC14 failed. Petition or cross-enroll in all three to stay on time.</p>
+  </div>
+
+  <div class="controls">
+    <button type="button" class="control fail" aria-pressed="false">Fail CC14</button>
+    <button type="button" class="control petition" disabled>Petition / cross-enroll</button>
+  </div>
+</figure>
+
+<script>
+  for (const chain of document.querySelectorAll<HTMLElement>('.chain')) {
+    const fail = chain.querySelector<HTMLButtonElement>('.fail')!;
+    const petition = chain.querySelector<HTMLButtonElement>('.petition')!;
+    const finish = chain.querySelector<HTMLElement>('.finish')!;
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let failed = false;
+    let petitions = true;
+    let pending: ReturnType<typeof setTimeout> | undefined;
+    let touched = false;
+
+    const render = () => {
+      chain.dataset.state = !failed ? 'ontrack' : petitions ? 'recovered' : 'failed';
+      fail.setAttribute('aria-pressed', String(failed));
+      petition.disabled = !failed;
+      if (failed) {
+        petition.setAttribute('aria-pressed', String(petitions));
+        petition.textContent = `Petition / cross-enroll: ${petitions ? 'on' : 'off'}`;
+      } else {
+        petition.removeAttribute('aria-pressed');
+        petition.textContent = 'Petition / cross-enroll';
+      }
+    };
+
+    const playFailure = () => {
+      clearTimeout(pending);
+      failed = true;
+      if (reduced) {
+        petitions = true;
+        return render();
+      }
+      petitions = false;
+      render();
+      pending = setTimeout(() => {
+        petitions = true;
+        render();
+      }, 2500);
+    };
+
+    const interact = () => {
+      if (!touched) finish.setAttribute('aria-live', 'polite');
+      touched = true;
+      clearTimeout(pending);
+    };
+
+    fail.addEventListener('click', () => {
+      interact();
+      if (failed) {
+        failed = false;
+        petitions = true;
+        render();
+      } else {
+        playFailure();
+      }
+    });
+
+    petition.addEventListener('click', () => {
+      interact();
+      petitions = !petitions;
+      render();
+    });
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry?.isIntersecting) return;
+        observer.disconnect();
+        setTimeout(() => !touched && playFailure(), 700);
+      },
+      { threshold: 0.6 },
+    );
+    observer.observe(chain);
+  }
+</script>
+
+<style>
+  .chain {
+    --ease: cubic-bezier(0.16, 1, 0.3, 1);
+    margin: 0;
+    padding: 1.25rem;
+    border: 1px solid var(--color-line);
+    border-radius: 0.75rem;
+    background: var(--color-surface);
+    font-size: 13px;
+    line-height: 1.3;
+  }
+
+  .swap {
+    display: grid;
+  }
+
+  .swap > * {
+    grid-area: 1 / 1;
+    transition:
+      opacity 0.35s var(--ease),
+      transform 0.35s var(--ease),
+      visibility 0.35s;
+  }
+
+  .show-ontrack,
+  .show-failed,
+  .show-recovered,
+  .flag {
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  [data-state='ontrack'] .show-ontrack,
+  [data-state='failed'] .show-failed,
+  [data-state='recovered'] .show-recovered,
+  [data-state='failed'] .flag {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .finish {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 0.4em;
+    margin: 0 0 1rem;
+    font-size: 15px;
+  }
+
+  .finish-label {
+    color: var(--color-muted);
+  }
+
+  .tag {
+    font-weight: 600;
+  }
+
+  .tag-late {
+    color: var(--color-critical);
+  }
+
+  .tag-ok {
+    color: var(--color-good);
+  }
+
+  .cols {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: 1rem;
+  }
+
+  @media (min-width: 30rem) {
+    .cols {
+      column-gap: 1.5rem;
+    }
+  }
+
+  .term {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    margin-bottom: 0.75rem;
+    padding-bottom: 4px;
+    border-bottom: 2px solid var(--color-line);
+    color: var(--color-muted);
+    font-size: 12px;
+    font-weight: 650;
+  }
+
+  .term.now {
+    border-bottom-color: var(--color-accent);
+    color: var(--color-accent);
+  }
+
+  .now-badge {
+    margin-left: 6px;
+    padding: 0 5px;
+    border-radius: 8px;
+    background: var(--color-accent);
+    color: var(--color-surface);
+    font-size: 11px;
+  }
+
+  .node {
+    --node-accent: var(--color-accent);
+    position: relative;
+    min-height: 54px;
+    padding: 6px 9px 6px 11px;
+    border: 1px solid var(--color-line);
+    border-left: 4px solid var(--node-accent);
+    border-radius: 6px;
+    background: var(--color-surface);
+    transition: border-color 0.35s var(--ease);
+  }
+
+  .n-cc14 {
+    --node-accent: var(--color-good);
+  }
+
+  .n-cc14 .code {
+    color: var(--color-muted);
+  }
+
+  :is([data-state='failed'], [data-state='recovered']) .n-cc14 {
+    --node-accent: var(--color-critical);
+  }
+
+  :is([data-state='failed'], [data-state='recovered']) .n-cc14 .code {
+    color: inherit;
+  }
+
+  .node-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px 4px;
+  }
+
+  .code {
+    font-size: 14px;
+    font-weight: 650;
+  }
+
+  .failed-tag {
+    color: var(--color-critical);
+    font-size: 12px;
+    font-weight: 600;
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 0.35s var(--ease),
+      visibility 0.35s;
+  }
+
+  :is([data-state='failed'], [data-state='recovered']) .failed-tag {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 14px;
+    margin: 0.75rem 0 0;
+    color: var(--color-muted);
+    font-size: 12px;
+  }
+
+  .legend > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .swatch {
+    width: 4px;
+    height: 12px;
+    border-radius: 2px;
+  }
+
+  .swatch.passed {
+    background: var(--color-good);
+  }
+
+  .swatch.failed {
+    background: var(--color-critical);
+  }
+
+  .swatch.upcoming {
+    background: var(--color-accent);
+  }
+
+  .flag {
+    display: inline-grid;
+    place-items: center;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--color-critical);
+    color: var(--color-surface);
+    font-size: 11px;
+    font-weight: 700;
+    transition:
+      opacity 0.35s var(--ease),
+      visibility 0.35s;
+  }
+
+  .mark {
+    margin-left: auto;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  .moved {
+    color: var(--color-critical);
+  }
+
+  .rescued {
+    color: var(--color-good);
+    font-weight: 600;
+  }
+
+  .mark > * {
+    transform: translateX(-4px);
+  }
+
+  [data-state='failed'] .mark > .show-failed,
+  [data-state='recovered'] .mark > .show-recovered {
+    transform: none;
+  }
+
+  .n-cit4 :is(.mark > *, .flag) {
+    transition-delay: 0.15s;
+  }
+
+  .n-cc6 :is(.mark > *, .flag) {
+    transition-delay: 0.3s;
+  }
+
+  .name {
+    overflow: hidden;
+    color: var(--color-muted);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .arrow {
+    position: absolute;
+    top: 50%;
+    left: 100%;
+    width: 1rem;
+    height: 10px;
+    margin-top: -5px;
+    fill: none;
+    stroke: var(--color-edge);
+    stroke-width: 1.5;
+    transition: stroke 0.35s var(--ease);
+  }
+
+  @media (min-width: 30rem) {
+    .arrow {
+      width: 1.5rem;
+    }
+  }
+
+  [data-state='failed'] .arrow {
+    stroke: var(--color-critical);
+  }
+
+  [data-state='recovered'] .arrow {
+    stroke: var(--color-good);
+  }
+
+  .notes {
+    margin-top: 1rem;
+    color: var(--color-muted);
+  }
+
+  .notes > p {
+    margin: 0;
+  }
+
+  .recover {
+    color: var(--color-ink);
+    font-weight: 550;
+  }
+
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 1rem;
+  }
+
+  .control {
+    min-height: 2.75rem;
+    padding: 0 0.9rem;
+    border: 1px solid var(--color-line);
+    border-radius: 0.5rem;
+    background: var(--color-page);
+    color: var(--color-ink);
+    font: inherit;
+    font-weight: 550;
+    cursor: pointer;
+  }
+
+  .fail[aria-pressed='true'] {
+    border-color: var(--color-critical);
+    background: color-mix(in srgb, var(--color-critical) 10%, var(--color-page));
+    color: var(--color-critical);
+  }
+
+  .control:hover:not(:disabled) {
+    border-color: var(--color-accent);
+  }
+
+  .petition {
+    border-color: var(--color-accent);
+    color: var(--color-accent);
+  }
+
+  .petition[aria-pressed='false'] {
+    border-color: var(--color-line);
+    color: var(--color-muted);
+  }
+
+  .control:disabled {
+    border-color: var(--color-line);
+    color: var(--color-muted);
+    cursor: default;
+    opacity: 0.6;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .chain *,
+    .chain *::before {
+      transition: none !important;
+    }
+  }
+</style>

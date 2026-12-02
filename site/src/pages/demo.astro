@@ -1,0 +1,153 @@
+---
+import { links } from '../links';
+
+const base = import.meta.env.BASE_URL;
+const home = new URL(base, Astro.site).href;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Demo · Curriculum Map for UC Student Portal</title>
+    <meta
+      name="description"
+      content="Try the Curriculum Map extension on a sample BS Information Technology student, right in your browser."
+    />
+    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+    <link rel="icon" type="image/svg+xml" href={`${base}favicon.svg`} />
+    <meta name="color-scheme" content="light dark" />
+  </head>
+  <body class="demo">
+    <div class="demo-bar" role="note">
+      <a class="demo-back" href={base}><span class="demo-wide">← About the extension</span><span class="demo-narrow">← Home</span></a>
+      <span class="demo-text">
+        <span class="demo-wide">This sample student failed CC14. Click it to see the ways to recover, or fail another subject. Changes stay in this tab.</span>
+        <span class="demo-narrow">Sample student who failed CC14. The map is best on a computer; on a phone, start with the Overview.</span>
+      </span>
+      <span class="demo-actions">
+        <button type="button" id="demo-reset">Reset</button>
+        <button type="button" id="send-link" class="demo-primary demo-narrow-only" data-url={home}>Send to my laptop</button>
+        {links.store && <a class="demo-primary demo-wide-only" href={links.store}>Add to Chrome</a>}
+      </span>
+      <input id="share-url" type="text" readonly hidden aria-label="Link to Curriculum Map" />
+      <span id="send-status" class="demo-sr" aria-live="polite"></span>
+    </div>
+    <div id="root"></div>
+    <script>
+      import '../demo/main.tsx';
+      import { wireSendLink } from '../lib/sendLink';
+
+      const button = document.getElementById('send-link') as HTMLButtonElement | null;
+      const field = document.getElementById('share-url') as HTMLInputElement | null;
+      const status = document.getElementById('send-status');
+      if (button?.dataset.url && field && status) wireSendLink(button, field, status, button.dataset.url);
+    </script>
+  </body>
+</html>
+
+<style is:global>
+  body.demo {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+
+  body.demo #root {
+    flex: 1;
+    min-height: 0;
+    height: auto;
+  }
+
+  .demo-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 14px;
+    padding: 6px 16px;
+    border-bottom: 1px solid var(--line);
+    background: color-mix(in srgb, var(--accent) 8%, var(--bg));
+    font-size: 0.875rem;
+  }
+
+  .demo-back {
+    color: var(--accent);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .demo-text {
+    flex: 1;
+    color: var(--muted);
+  }
+
+  .demo-actions {
+    display: flex;
+    gap: 8px;
+    margin-left: auto;
+  }
+
+  .demo-primary {
+    border: 1px solid var(--accent);
+    border-radius: 6px;
+    padding: 4px 10px;
+    background: var(--accent);
+    color: var(--surface);
+    font: inherit;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .demo-narrow-only {
+    display: none;
+  }
+
+  #share-url {
+    flex-basis: 100%;
+    order: 4;
+    padding: 6px 8px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--surface);
+    color: var(--fg);
+    font: inherit;
+  }
+
+  .demo-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .demo-narrow {
+    display: none;
+  }
+
+  @media (max-width: 40rem) {
+    .demo-text {
+      flex-basis: 100%;
+      order: 3;
+    }
+
+    .demo-wide {
+      display: none;
+    }
+
+    .demo-narrow {
+      display: inline;
+    }
+
+    .demo-narrow-only {
+      display: inline-block;
+    }
+
+    .demo-wide-only {
+      display: none;
+    }
+  }
+</style>

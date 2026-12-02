@@ -1,0 +1,59 @@
+---
+import '../styles/global.css';
+import { links } from '../links';
+
+interface Props {
+  title: string;
+  description: string;
+}
+
+const { title, description } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const current = (path: string) => (Astro.url.pathname === `${base}${path}` ? 'page' : undefined);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+    <link rel="icon" type="image/svg+xml" href={`${base}favicon.svg`} />
+    <meta name="color-scheme" content="light dark" />
+  </head>
+  <body class="bg-page text-ink antialiased leading-relaxed">
+    <header class="border-b border-line">
+      <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-1">
+        <a class="flex items-center gap-2 py-2 font-semibold whitespace-nowrap text-ink no-underline" href={base}>
+          <img class="-m-1" src={`${base}favicon.svg`} alt="" width="32" height="32" />
+          <span>Curriculum Map</span>
+        </a>
+        <nav aria-label="Site" class="-mr-2 flex gap-1 sm:gap-2">
+          <a class="px-2 py-3 text-muted no-underline hover:text-ink" href={`${base}demo/`}>Demo</a>
+          <a class="px-2 py-3 text-muted no-underline hover:text-ink aria-[current=page]:font-medium aria-[current=page]:text-ink" aria-current={current('privacy/')} href={`${base}privacy/`}>Privacy</a>
+          <a class="hidden px-2 py-3 text-muted no-underline hover:text-ink sm:inline" href={links.repo}>GitHub</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="mx-auto max-w-6xl px-5">
+      <slot />
+    </main>
+
+    <footer class="mt-16 border-t border-line pt-6 pb-8 text-sm text-muted">
+      <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-8 gap-y-4 px-5">
+        <div class="space-y-1 [&_a]:text-inherit">
+          <p>Not affiliated with or endorsed by the University of the Cordilleras.</p>
+          <p>
+            <a href={`${base}privacy/`}>Privacy policy</a>{' · '}
+            <a href={links.issues}>Report a problem</a>{' · '}
+            <a href={links.repo}>Source code</a>{' (MIT)'}
+          </p>
+        </div>
+        <a href={links.kofi} class="shrink-0 font-medium text-accent">Support this project on Ko-fi</a>
+      </div>
+    </footer>
+  </body>
+</html>

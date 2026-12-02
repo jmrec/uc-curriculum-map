@@ -1,0 +1,99 @@
+---
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+
+type Crop = { x: number; y: number; w: number; h: number };
+
+interface Props {
+  src: ImageMetadata;
+  alt: string;
+  crop: Crop;
+  phoneCrop?: Crop;
+  sizes?: string;
+  eager?: boolean;
+  cropAlways?: boolean;
+  class?: string;
+}
+
+const NOMINAL_WIDTH = 1280;
+
+const { src, alt, crop, phoneCrop, sizes = '100vw', eager = false, cropAlways = false, class: className } = Astro.props;
+const narrow = phoneCrop ?? crop;
+const zoom = 1 / narrow.w;
+const phoneSizes = cropAlways
+  ? `min(calc((100vw - 2.5rem) * ${zoom.toFixed(3)}), ${NOMINAL_WIDTH}px)`
+  : `(max-width: 47.99rem) calc((100vw - 2.5rem) * ${zoom.toFixed(3)}), ${sizes}`;
+const cropVars = (c: Crop, suffix: string) => [
+  `--crop-max${suffix}: ${Math.round(c.w * NOMINAL_WIDTH)}px`,
+  `--crop-ratio${suffix}: ${(c.w * src.width) / (c.h * src.height)}`,
+  `--crop-zoom${suffix}: ${(1 / c.w) * 100}%`,
+  `--crop-left${suffix}: ${(-c.x / c.w) * 100}%`,
+  `--crop-top${suffix}: ${(-c.y / c.h) * 100}%`,
+];
+const vars = [...cropVars(narrow, ''), ...cropVars(crop, '-md')].join(';');
+---
+
+<figure class:list={['shot', cropAlways && 'crop-always', className]} style={vars}>
+  <Image src={src} alt={alt} widths={[640, 960, 1280, 1920, 2560].filter((w) => w <= src.width)} sizes={phoneSizes} quality="max" loading={eager ? 'eager' : 'lazy'} />
+</figure>
+
+<style>
+  .shot {
+    position: relative;
+    overflow: hidden;
+    margin: 0;
+    border: 1px solid var(--color-line);
+    border-radius: 0.75rem;
+    background: #fbfcfd;
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 8px 24px rgb(0 0 0 / 0.06);
+    aspect-ratio: var(--crop-ratio);
+  }
+
+  .shot img {
+    position: absolute;
+    left: var(--crop-left);
+    top: var(--crop-top);
+    width: var(--crop-zoom);
+    max-width: none;
+    height: auto;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .shot {
+      background: #d9dee2;
+      box-shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px rgb(0 0 0 / 0.35);
+    }
+
+    .shot img {
+      filter: brightness(0.86);
+    }
+  }
+
+  .crop-always {
+    width: 100%;
+    max-width: var(--crop-max);
+  }
+
+  @media (min-width: 48rem) {
+    .crop-always {
+      max-width: var(--crop-max-md);
+      aspect-ratio: var(--crop-ratio-md);
+    }
+
+    .crop-always img {
+      left: var(--crop-left-md);
+      top: var(--crop-top-md);
+      width: var(--crop-zoom-md);
+    }
+
+    .shot:not(.crop-always) {
+      aspect-ratio: auto;
+    }
+
+    .shot:not(.crop-always) img {
+      position: static;
+      display: block;
+      width: 100%;
+    }
+  }
+</style>
