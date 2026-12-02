@@ -22,11 +22,11 @@ import { applyTheme } from './theme';
 
 const PORTAL = 'https://mystudentportal.uc-bcf.edu.ph/';
 
-type View = 'graph' | 'overview';
+export type View = 'graph' | 'overview';
 
-export function App() {
+export function App({ initialView = 'graph' }: { initialView?: View }) {
   const [store, setStore] = useState<StoreShape | null>(null);
-  const [view, setView] = useState<View>('graph');
+  const [view, setView] = useState<View>(initialView);
 
   useEffect(() => {
     const load = () => readStore().then(setStore);
