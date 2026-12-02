@@ -1,5 +1,6 @@
 import { ParseError } from '@/core/parseCurriculum';
 import { parseEvaluation } from '@/core/parseEvaluation';
+import { answerWhichProgram, openMap } from '@/lib/messages';
 import { saveEvaluation } from '@/lib/storage';
 import { showToast } from '@/lib/toast';
 
@@ -12,7 +13,11 @@ export default defineContentScript({
       const { value, warnings } = parseEvaluation(document);
       if (warnings.length) console.warn('[Curriculum Map]', warnings);
       await saveEvaluation(value);
-      showToast('Curriculum Map: saved your progress. Click the extension icon to view.');
+      answerWhichProgram(value.programKey);
+      showToast('Curriculum Map: saved your progress.', 'ok', {
+        label: 'View map',
+        onClick: () => void openMap(value.programKey),
+      });
     } catch (err) {
       if (err instanceof ParseError) console.info('[Curriculum Map]', err.message);
       else {
