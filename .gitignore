@@ -4,3 +4,4 @@ node_modules/
 *.private.*
 .impeccable/
 .DS_Store
+.ansible/
