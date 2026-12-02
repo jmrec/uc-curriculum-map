@@ -34,7 +34,7 @@ Not affiliated with or endorsed by the University of the Cordilleras.
 
 **Remote code:** No.
 
-**Privacy practices:** No to every data category with all three certifications ticked. Privacy policy URL: a public link to `chrome-web-store/PRIVACY.md`.
+**Privacy practices:** Website content only (the portal pages it reads; nothing leaves the browser). No to every other data category. All three certifications ticked. Privacy policy URL: a public link to `chrome-web-store/PRIVACY.md`.
 
 ## Assets
 
