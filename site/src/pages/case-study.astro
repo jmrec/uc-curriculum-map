@@ -1,0 +1,229 @@
+---
+import Base from '../layouts/Base.astro';
+import Shot from '../components/Shot.astro';
+import FailChain from '../components/FailChain.astro';
+import Diagram from '../components/Diagram.astro';
+import { links } from '../links';
+import map from '../../../chrome-web-store/screenshots/1-map.png';
+
+const base = import.meta.env.BASE_URL;
+
+const dag = `flowchart DIR
+  accTitle: Part of the BS Information Technology curriculum as a graph
+  accDescr: CC2 leads to CC3 and CC4. CC3 leads to CC13, then CC5. CC5 leads to CC14 and CIT3. CC14 leads to CC16, CIT4 and CC17, and CIT4 leads to CC6. CC14 is failed, so CC16, CIT4, CC17 and CC6 all move later.
+  CC2 --> CC3 --> CC13 --> CC5 --> CC14 --> CIT4 --> CC6
+  CC2 --> CC4
+  CC5 --> CIT3
+  CC14 --> CC16
+  CC14 --> CC17
+  classDef failed fill:SURFACE,stroke:CRITICAL,stroke-width:2px,color:CRITICAL
+  classDef delayed fill:SURFACE,stroke:CRITICAL,stroke-dasharray:4 3,color:INK
+  class CC14 failed
+  class CIT4,CC6,CC16,CC17 delayed
+  linkStyle 4,5,8,9 stroke:CRITICAL,stroke-width:2px`;
+
+const flow = `flowchart DIR
+  accTitle: How data flows through the extension
+  accDescr: The curriculum, residency evaluation and menu pages on the student portal are read by content scripts, which save the results to chrome.storage.local. The map page re-reads storage on every change, and the student's what-ifs and link fixes are saved back to storage.
+  subgraph Portal["Student portal, logged in"]
+    CP[Curriculum]
+    EP[Residency evaluation]
+    MP["Menu: current term"]
+  end
+  CS["Content scripts<br/>parse each page"]
+  S[("chrome.storage.local")]
+  M["Map page<br/>graph, planner, what-ifs"]
+  CP --> CS
+  EP --> CS
+  MP --> CS
+  CS -- save --> S
+  S -- "re-read on every change" --> M
+  M -- "what-ifs, link fixes" --> S`;
+const prose = `max-w-[38rem]
+  [&_h2]:mt-10 [&_h2]:mb-3 [&_h2]:text-xl [&_h2]:leading-tight [&_h2]:font-semibold
+  [&_p]:my-4
+  [&_ul]:my-4 [&_ul]:list-disc [&_ul]:pl-6 [&_li]:my-1.5
+  [&_code]:rounded [&_code]:bg-line [&_code]:px-1 [&_code]:py-px [&_code]:text-[0.9em]`;
+---
+
+<Base
+  title="Case study · Curriculum Map for UC Student Portal"
+  description="How I built a Chrome extension that answers UC students' “what if I fail this subject?” questions on top of the student portal."
+>
+  <article class:list={[prose, 'pt-10']}>
+    <header>
+      <h1 class="text-[clamp(1.75rem,4vw,2.25rem)] leading-tight font-bold tracking-tight">Curriculum Map</h1>
+      <span class="mt-2 block text-lg text-muted">
+        A Chrome extension that answers “what if I fail this subject?” for University of the Cordilleras students.
+      </span>
+      <span class="mt-4 block text-sm font-medium text-ink">Juan Miguel Recondo</span>
+      <span class="mt-0.5 flex flex-wrap gap-x-2 text-sm text-muted">
+        <span>Solo design and engineering</span>
+        <span aria-hidden="true">·</span>
+        <span>December 2026</span>
+        <span aria-hidden="true">·</span>
+        <span>Not yet live</span>
+      </span>
+      <span class="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3">
+        <a
+          class="inline-block rounded-lg border border-accent bg-accent px-4 py-2.5 font-medium text-page no-underline"
+          href={`${base}demo/`}>Try the demo</a
+        >
+        <a href={links.repo}>Source on GitHub</a>
+      </span>
+    </header>
+
+    <h2>Why I built it</h2>
+    <p>
+      I'm a former student of the University of the Cordilleras. My classmates and I kept asking the same questions:
+      what if I fail this subject? What if I fail that one? Will I still graduate on time?
+    </p>
+    <p>
+      I'd wanted to make this for a long time. I've always thought of a curriculum as a directed acyclic graph,
+      with subjects as the nodes and prerequisites as the edges, but I only got around to building it now.
+    </p>
+  </article>
+
+  <div class="my-2">
+    <Diagram
+      code={dag}
+      caption="Part of the BS Information Technology curriculum as a graph. CC14 has failed, so every subject it leads to moves later (dashed). The rest of the curriculum is unaffected."
+    />
+  </div>
+
+  <article class={prose}>
+    <p>
+      The student portal isn't the problem. It already has the curriculum, the prerequisites and your grades. What it
+      doesn't do is answer those “what if” questions, so Curriculum Map adds that layer on top of it. Knowing how the
+      portal works from the inside helped. Now it's for current UC students to use.
+    </p>
+
+    <h2>What it does</h2>
+    <ul>
+      <li>Draws the curriculum as a prerequisite map in term columns, with the longest chain highlighted.</li>
+      <li>
+        Reads progress from the residency evaluation and the current term from the portal menu, then projects the
+        finishing term.
+      </li>
+      <li>
+        Lets students mark any subject as failed and see how many terms it costs, along with the retake, petition or
+        cross-enrollment options.
+      </li>
+      <li>
+        Lets students fix prerequisites the portal leaves out or gets wrong, and share those fixes as a file
+        classmates can import.
+      </li>
+    </ul>
+  </article>
+
+  <div class="my-8 max-md:hidden">
+    <Shot
+      src={map}
+      alt="The prerequisite map: subjects arranged by term, with the longest chain highlighted and failed subjects marked with the term they move to."
+      crop={{ x: 0.45, y: 0.22, w: 0.3234, h: 0.205 }}
+      sizes="(min-width: 72rem) 69.5rem, calc(100vw - 2.5rem)"
+    />
+  </div>
+
+  <article class={prose}>
+    <h2>Constraints that shaped it</h2>
+    <ul>
+      <li>
+        <strong>Built to outlast my portal access.</strong> I still have access as a former student, but I don't know
+        for how long, so the parsers are built and tested against saved portal pages with names and student IDs
+        replaced. The same pages power the demo.
+      </li>
+      <li>
+        <strong>Privacy.</strong> It reads only the curriculum, residency evaluation and menu pages, asks only for
+        storage and the portal's address, makes no network requests, and never stores a student's name or ID.
+      </li>
+      <li>
+        <strong>Messy source data.</strong> Prerequisites are free text, subject codes vary in spacing, and some
+        links are missing or wrong. Codes are normalized when read, and students can correct the links themselves. The graph stays acyclic: an edit that would create a loop is refused, with the reason.
+      </li>
+    </ul>
+
+    <h2>How it works</h2>
+  </article>
+
+  <div class="my-2">
+    <Diagram
+      code={flow}
+      caption="The pieces never call each other directly: everything goes through extension storage."
+    />
+  </div>
+
+  <article class={prose}>
+    <ul>
+      <li>
+        Content scripts parse the three portal pages and save the result to <code>chrome.storage.local</code>. The
+        map page reads that storage and recomputes everything whenever it changes, so the parts never call each
+        other directly.
+      </li>
+      <li>
+        Once a curriculum is saved, the map keeps working after the student logs out, as long as they don't clear
+        their browser storage. Updating progress means opening the residency evaluation again, which needs a login.
+      </li>
+      <li>
+        The core is plain TypeScript with no browser APIs: parsers, the prerequisite graph and a term-by-term
+        planner. The planner places each remaining subject in the earliest offered term after its prerequisites,
+        then answers the what-if questions: the delay from failing each subject, the retake options, and the
+        smallest set of petitions that gets a plan back on time.
+      </li>
+      <li>
+        The map uses React Flow with its own layout: term columns, with rows ordered to reduce crossing lines. The
+        layout uses only the portal's prerequisites, so editing a link never reshuffles the map.
+      </li>
+      <li>Built with WXT (Manifest V3), React and TypeScript, with Vitest tests covering parsing, planning, layout and the shared links file.</li>
+    </ul>
+
+    <h2>Design decisions</h2>
+    <p>
+      The core idea in one example, drawn with the extension's own styles. Fail CC14 and watch the chain slip, then
+      turn petitions on to get back on time.
+    </p>
+  </article>
+
+  <div class="my-6 max-w-[34rem]">
+    <FailChain />
+  </div>
+
+  <article class={prose}>
+    <ul>
+      <li>
+        Each subject's status shows on its left edge: green for passed, red for failed, teal for not yet taken. A red
+        "!" marks subjects whose failure would delay graduation, and "→ Y3 T2" shows where a subject moves.
+      </li>
+      <li>
+        The planner assumes each subject is offered only in its usual term. Petitions and cross-enrollment are a
+        toggle, because they depend on enough students signing up.
+      </li>
+      <li>
+        Recovery gets the same weight as failure: every "+1 term" comes with the petitions that would undo it.
+      </li>
+    </ul>
+
+    <h2>This site</h2>
+    <p>
+      Built with Astro and Tailwind and hosted on GitHub Pages. The demo runs the extension's real map page on the
+      test fixtures, with a small stand-in for Chrome's storage. The example above is drawn in HTML with the
+      extension's own styles.
+    </p>
+
+    <h2>Limitations</h2>
+    <ul>
+      <li>
+        Only associate and bachelor's curricula. Master's and doctoral curricula use a different format and rarely
+        list prerequisites.
+      </li>
+      <li>
+        The planner ignores unit loads. Curricula with summer terms work, but the “now” marker doesn't yet recognize
+        a summer term in the portal menu.
+      </li>
+      <li>
+        I've checked several programs by hand, but not every course. Since I'm no longer a student, keeping it
+        accurate depends on current students <a href={links.issues}>reporting problems</a>.
+      </li>
+    </ul>
+  </article>
+</Base>

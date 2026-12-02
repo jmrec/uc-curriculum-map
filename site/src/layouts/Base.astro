@@ -49,7 +49,8 @@ const current = (path: string) => (Astro.url.pathname === `${base}${path}` ? 'pa
           <p>
             <a href={`${base}privacy/`}>Privacy policy</a>{' · '}
             <a href={links.issues}>Report a problem</a>{' · '}
-            <a href={links.repo}>Source code</a>{' (MIT)'}
+            <a href={links.repo}>Source code</a>{' (MIT)'}{' · '}
+            <a href={`${base}case-study/`}>Case study</a>
           </p>
         </div>
         <a href={links.kofi} class="shrink-0 font-medium text-accent">Support this project on Ko-fi</a>

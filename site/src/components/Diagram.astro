@@ -1,0 +1,108 @@
+---
+interface Props {
+  code: string;
+  caption: string;
+}
+
+const { code, caption } = Astro.props;
+---
+
+<figure class="diagram">
+  <pre class="mermaid-src" data-src={code}>{code}</pre>
+  <figcaption>{caption}</figcaption>
+</figure>
+
+<script>
+  const nodes = [...document.querySelectorAll<HTMLElement>('.mermaid-src')];
+  const dark = matchMedia('(prefers-color-scheme: dark)');
+  const wide = matchMedia('(min-width: 40rem)');
+  let count = 0;
+
+  const render = async () => {
+    if (!nodes.length) return;
+    const { default: mermaid } = await import('mermaid');
+    const css = getComputedStyle(document.documentElement);
+    const token = (name: string) => css.getPropertyValue(`--color-${name}`).trim();
+    const colors = {
+      PAGE: token('page'),
+      INK: token('ink'),
+      MUTED: token('muted'),
+      LINE: token('line'),
+      ACCENT: token('accent'),
+      SURFACE: token('surface'),
+      CRITICAL: token('critical'),
+      EDGE: token('edge'),
+    };
+
+    mermaid.initialize({
+      startOnLoad: false,
+      securityLevel: 'strict',
+      theme: 'base',
+      fontFamily: 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',
+      themeVariables: {
+        fontSize: '14px',
+        background: colors.PAGE,
+        primaryColor: colors.SURFACE,
+        primaryTextColor: colors.INK,
+        primaryBorderColor: colors.EDGE,
+        lineColor: colors.EDGE,
+        secondaryColor: colors.PAGE,
+        tertiaryColor: colors.PAGE,
+        clusterBkg: colors.PAGE,
+        clusterBorder: colors.LINE,
+        titleColor: colors.MUTED,
+        edgeLabelBackground: colors.PAGE,
+      },
+      flowchart: { curve: 'basis', padding: 12 },
+    });
+
+    for (const node of nodes) {
+      const source = (node.dataset.src ?? '')
+        .replace(/\bDIR\b/, wide.matches ? 'LR' : 'TB')
+        .replace(/\b(PAGE|INK|MUTED|LINE|ACCENT|SURFACE|CRITICAL|EDGE)\b/g, (k) => colors[k as keyof typeof colors]);
+      const { svg } = await mermaid.render(`diagram-${++count}`, source);
+      node.innerHTML = svg;
+      node.classList.add('rendered');
+    }
+  };
+
+  render();
+  dark.addEventListener('change', render);
+  wide.addEventListener('change', render);
+</script>
+
+<style>
+  .diagram {
+    margin: 1.5rem 0;
+  }
+
+  .mermaid-src {
+    overflow-x: auto;
+    margin: 0;
+    padding: 1rem;
+    border: 1px solid var(--color-line);
+    border-radius: 0.75rem;
+    background: var(--color-page);
+    color: var(--color-muted);
+    font-size: 12px;
+    white-space: pre;
+  }
+
+  .mermaid-src.rendered {
+    display: flex;
+    justify-content: center;
+    white-space: normal;
+  }
+
+  .mermaid-src :global(svg) {
+    max-width: 100%;
+    height: auto;
+  }
+
+  figcaption {
+    max-width: 38rem;
+    margin-top: 0.5rem;
+    color: var(--color-muted);
+    font-size: 0.875rem;
+  }
+</style>
