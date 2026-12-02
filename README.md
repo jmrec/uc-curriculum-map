@@ -144,6 +144,19 @@ flowchart BT
 
 Listing text, privacy policy, icons, screenshots and promo tile are in [chrome-web-store/](chrome-web-store/).
 
+## Website
+
+[site/](site/) is the extension's homepage and privacy policy, built with Astro and published at [docs.jmrecondo.com/uc-curriculum-map](https://docs.jmrecondo.com/uc-curriculum-map/). The privacy page renders [chrome-web-store/PRIVACY.md](chrome-web-store/PRIVACY.md) and the home page uses the store screenshots, so there is one copy of each.
+
+```sh
+pnpm --filter site dev     # local preview with hot reload
+pnpm --filter site build   # static build in site/dist
+```
+
+Pushing to `main` deploys it to GitHub Pages ([.github/workflows/site.yml](.github/workflows/site.yml)).
+
+The `store` in [site/src/links.ts](site/src/links.ts) is the listing URL in the Chrome Web Store. Once set, the home page shows **Add to Chrome**.
+
 ## License
 
 [MIT](LICENSE)

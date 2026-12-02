@@ -34,7 +34,11 @@ Not affiliated with or endorsed by the University of the Cordilleras.
 
 **Remote code:** No.
 
-**Privacy practices:** Website content only (the portal pages it reads; nothing leaves the browser). No to every other data category. All three certifications ticked. Privacy policy URL: a public link to `chrome-web-store/PRIVACY.md`.
+**Privacy practices:** Website content only. Privacy policy URL: https://docs.jmrecondo.com/uc-curriculum-map/privacy/ (the site renders `chrome-web-store/PRIVACY.md`).
+
+**Homepage URL:** https://docs.jmrecondo.com/uc-curriculum-map/
+
+**Support URL:** https://github.com/jmrec/uc-curriculum-map/issues
 
 ## Assets
 
