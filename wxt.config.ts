@@ -8,7 +8,7 @@ export default defineConfig({
     name: 'Curriculum Map for UC Student Portal',
     short_name: 'Curriculum Map',
     description:
-      'See your curriculum as a prerequisite map, the longest chain, and your projected graduation term on the UC student portal.',
+      'See which subjects hold up your graduation at UC, what failing one costs, and how to get back on track.',
     permissions: ['storage'],
     action: { default_title: 'Curriculum Map' },
   },
