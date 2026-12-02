@@ -12,17 +12,17 @@ Not affiliated with the University of the Cordilleras.
 ## Develop
 
 ```sh
-npm install
-npm run dev       # Chrome with the extension loaded, reloads on change
-npm test          # parser, planner, layout and links-file tests
-npm run compile   # type-check
-npm run build     # production build in .output/chrome-mv3
-npm run zip       # store upload package in .output/
+pnpm install
+pnpm dev          # Chrome with the extension loaded, reloads on change
+pnpm test         # parser, planner, layout and links-file tests
+pnpm compile      # type-check
+pnpm build        # production build in .output/chrome-mv3
+pnpm zip          # store upload package in .output/
 ```
 
 To try a build in your own Chrome:
 
-1. Run `npm run build`.
+1. Run `pnpm build`.
 2. Open `chrome://extensions` and turn on Developer mode.
 3. Click **Load unpacked** and choose `.output/chrome-mv3`.
 
