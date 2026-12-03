@@ -12,7 +12,7 @@
 
 See your University of the Cordilleras curriculum as a prerequisite map, and what each subject means for your graduation.
 
-Open your curriculum and residency evaluation on the student portal once. Then click the extension icon to see your map.
+Log in to the student portal and open your curriculum once. Your residency evaluation is picked up when you log in. Then click the extension icon to see your map.
 
 - See every subject by term, with arrows to the subjects it unlocks.
 - Find the chain of subjects that can't slip without delaying graduation.
@@ -30,7 +30,7 @@ Not affiliated with or endorsed by the University of the Cordilleras.
 
 **Storage:** Saves the curriculum, evaluation and current term from the portal, plus the user's what-if changes. Stored locally only.
 
-**Host access (`https://mystudentportal.uc-bcf.edu.ph/*`):** Reads the curriculum, residency evaluation and menu pages when the user opens them. No other sites.
+**Host access (`https://mystudentportal.uc-bcf.edu.ph/*`):** Reads the curriculum and menu pages when the user opens them. When the user opens the portal menu, it also loads their residency evaluation page from the portal, using their existing login. No other sites.
 
 **Remote code:** No.
 

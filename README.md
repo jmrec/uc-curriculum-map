@@ -28,7 +28,7 @@ To try a build in your own Chrome:
 
 ## How it works
 
-- **Content scripts** ([src/entrypoints/](src/entrypoints/)) run only on the portal's curriculum, residency evaluation and menu pages. They parse each page and save the result to `chrome.storage.local`.
+- **Content scripts** ([src/entrypoints/](src/entrypoints/)) run only on the portal's curriculum, residency evaluation and menu pages. They parse each page and save the result to `chrome.storage.local`. The menu script also fetches the residency evaluation page the menu links to, so students don't have to open it.
 - **Core** ([src/core/](src/core/)) is plain TypeScript with no browser APIs:
   - parsers for each page
   - the prerequisite graph

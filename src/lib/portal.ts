@@ -15,3 +15,5 @@ export const MATCHES = {
   evaluation: [page('stud_cur_residency_eval.jsp')],
   menu: [page('parents_students_main_links.jsp')],
 };
+
+export const EVALUATION_LINK = 'a[href*="stud_cur_residency_eval.jsp" i]';

@@ -211,11 +211,12 @@ function Empty({ hasEvaluation }: { hasEvaluation: boolean }) {
         </p>
       ) : (
         <p>
-          Open a curriculum on the{' '}
+          Open your curriculum on the student portal. It's saved automatically. Your progress is picked up when you
+          log in to the{' '}
           <a href={PORTAL_HOME} target="_blank" rel="noreferrer">
             student portal
           </a>
-          . It's saved automatically. Open your residency evaluation too to see your own progress.
+          .
         </p>
       )}
     </section>
