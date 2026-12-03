@@ -251,6 +251,44 @@ a {
   padding-top: 16px;
 }
 
+.button-link {
+  display: inline-block;
+  padding: 6px 14px;
+  border-radius: 6px;
+  background: var(--accent);
+  color: var(--surface);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.button-link:hover {
+  background: color-mix(in srgb, var(--accent) 85%, var(--fg));
+}
+
+.button-link.secondary {
+  padding: 3px 10px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--fg);
+  font-weight: inherit;
+}
+
+.button-link.secondary:hover {
+  border-color: var(--accent);
+  background: var(--bg);
+}
+
+.program-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.program-bar:empty {
+  display: none;
+}
+
 .chain {
   margin: 0;
   padding-left: 22px;

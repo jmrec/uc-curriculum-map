@@ -19,7 +19,14 @@ import { SubjectDetails } from './SubjectDetails';
 import { NotYours, PetitionToggle, programName } from './ui';
 import { useAnalysis, type Analysis } from './useAnalysis';
 import { applyTheme } from './theme';
-import { PORTAL_HOME } from '@/lib/portal';
+import { CURRICULUM_SELECTION, PORTAL_HOME } from '@/lib/portal';
+import { openCurriculumSelection } from '@/lib/openCurriculumSelection';
+
+function onOpenCurriculumSelection(e: React.MouseEvent) {
+  if (!('tabs' in browser) || e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return;
+  e.preventDefault();
+  void openCurriculumSelection();
+}
 
 export type View = 'graph' | 'overview';
 
@@ -60,20 +67,27 @@ export function App({ initialView = 'graph' }: { initialView?: View }) {
           )}
           <ThemeSwitch theme={store.theme} />
         </div>
-        {programs.length > 0 && (
-          <select
-            aria-label="Program"
-            value={active ?? ''}
-            onChange={(e) => setActiveProgram(e.target.value as ProgramKey)}
-          >
-            {!curriculum && <option value={active ?? ''}>Choose a program…</option>}
-            {programs.map((c) => (
-              <option key={c.programKey} value={c.programKey}>
-                {programName(c.course, c.major)} ({c.yearFrom}–{c.yearTo})
-              </option>
-            ))}
-          </select>
-        )}
+        <div className="program-bar">
+          {programs.length > 0 && (
+            <select
+              aria-label="Program"
+              value={active ?? ''}
+              onChange={(e) => setActiveProgram(e.target.value as ProgramKey)}
+            >
+              {!curriculum && <option value={active ?? ''}>Choose a program…</option>}
+              {programs.map((c) => (
+                <option key={c.programKey} value={c.programKey}>
+                  {programName(c.course, c.major)} ({c.yearFrom}–{c.yearTo})
+                </option>
+              ))}
+            </select>
+          )}
+          {curriculum && (
+            <a className="button-link secondary" href={CURRICULUM_SELECTION} target="_blank" rel="noreferrer" onClick={onOpenCurriculumSelection}>
+              Open curriculum selection
+            </a>
+          )}
+        </div>
       </header>
 
       {!curriculum ? (
@@ -202,13 +216,7 @@ function Empty({ hasEvaluation }: { hasEvaluation: boolean }) {
   return (
     <section className="empty pad">
       {hasEvaluation ? (
-        <p>
-          Your progress is saved, but this program's curriculum isn't. Open your curriculum on the{' '}
-          <a href={PORTAL_HOME} target="_blank" rel="noreferrer">
-            student portal
-          </a>{' '}
-          once and it will appear here.
-        </p>
+        <p>Your progress is saved, but this program's curriculum isn't. Open your curriculum once and it will appear here.</p>
       ) : (
         <p>
           Open your curriculum on the student portal. It's saved automatically. Your progress is picked up when you
@@ -219,6 +227,9 @@ function Empty({ hasEvaluation }: { hasEvaluation: boolean }) {
           .
         </p>
       )}
+      <a className="button-link" href={CURRICULUM_SELECTION} target="_blank" rel="noreferrer" onClick={onOpenCurriculumSelection}>
+        Open curriculum selection
+      </a>
     </section>
   );
 }

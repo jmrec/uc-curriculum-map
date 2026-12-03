@@ -4,6 +4,8 @@ const PAGES = `${PORTAL_ORIGIN}/PARENTS_STUDENTS`;
 
 export const PORTAL_HOME = `${PAGES}/parents_student_index.htm`;
 
+export const CURRICULUM_SELECTION = `${PAGES}/ADMISSION%20MODULE%20PAGES/single%20file%20items/GENERAL%20LINKS/curriculum_page1.jsp`;
+
 const page = (file: string) => `${PORTAL_ORIGIN}/*${file}*`;
 
 export const MATCHES = {

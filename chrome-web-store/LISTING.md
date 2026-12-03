@@ -30,7 +30,7 @@ Not affiliated with or endorsed by the University of the Cordilleras.
 
 **Storage:** Saves the curriculum, evaluation and current term from the portal, plus the user's what-if changes. Stored locally only.
 
-**Host access (`https://mystudentportal.uc-bcf.edu.ph/*`):** Reads the curriculum and menu pages when the user opens them. When the user opens the portal menu, it also loads their residency evaluation page from the portal, using their existing login. No other sites.
+**Host access (`https://mystudentportal.uc-bcf.edu.ph/*`):** Reads the curriculum and menu pages when the user opens them. When the user opens the portal menu, it also loads their residency evaluation page from the portal, using their existing login. It also checks whether a portal curriculum tab is already open, so the "Open curriculum selection" button can switch to it instead of opening another one. No other sites.
 
 **Remote code:** No.
 
