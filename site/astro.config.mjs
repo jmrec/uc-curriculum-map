@@ -2,12 +2,15 @@ import { defineConfig } from 'astro/config';
 import tailwindcss from "@tailwindcss/vite";
 import { fileURLToPath } from 'node:url';
 
+import sitemap from '@astrojs/sitemap';
+
 const extensionSrc = fileURLToPath(new URL('../src/', import.meta.url));
 
 export default defineConfig({
   site: 'https://docs.jmrecondo.com',
   base: '/uc-curriculum-map',
   trailingSlash: 'always',
+
   vite: {
     plugins: [
       tailwindcss()
@@ -22,5 +25,7 @@ export default defineConfig({
     oxc: {
       jsx: { runtime: 'automatic', importSource: 'react' },
     },
-  }
+  },
+
+  integrations: [sitemap()]
 });
