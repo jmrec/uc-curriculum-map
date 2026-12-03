@@ -1,8 +1,9 @@
 import { parseCurrentTerm } from '@/core/currentTerm';
+import { MATCHES } from '@/lib/portal';
 import { readStore, saveCurrentTerm } from '@/lib/storage';
 
 export default defineContentScript({
-  matches: ['https://mystudentportal.uc-bcf.edu.ph/*parents_students_main_links.jsp*'],
+  matches: MATCHES.menu,
   allFrames: true,
   runAt: 'document_idle',
   async main() {

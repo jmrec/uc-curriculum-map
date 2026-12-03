@@ -19,8 +19,7 @@ import { SubjectDetails } from './SubjectDetails';
 import { NotYours, PetitionToggle, programName } from './ui';
 import { useAnalysis, type Analysis } from './useAnalysis';
 import { applyTheme } from './theme';
-
-const PORTAL = 'https://mystudentportal.uc-bcf.edu.ph/';
+import { PORTAL_HOME } from '@/lib/portal';
 
 export type View = 'graph' | 'overview';
 
@@ -205,7 +204,7 @@ function Empty({ hasEvaluation }: { hasEvaluation: boolean }) {
       {hasEvaluation ? (
         <p>
           Your progress is saved, but this program's curriculum isn't. Open your curriculum on the{' '}
-          <a href={PORTAL} target="_blank" rel="noreferrer">
+          <a href={PORTAL_HOME} target="_blank" rel="noreferrer">
             student portal
           </a>{' '}
           once and it will appear here.
@@ -213,7 +212,7 @@ function Empty({ hasEvaluation }: { hasEvaluation: boolean }) {
       ) : (
         <p>
           Open a curriculum on the{' '}
-          <a href={PORTAL} target="_blank" rel="noreferrer">
+          <a href={PORTAL_HOME} target="_blank" rel="noreferrer">
             student portal
           </a>
           . It's saved automatically. Open your residency evaluation too to see your own progress.

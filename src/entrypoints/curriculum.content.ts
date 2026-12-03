@@ -1,14 +1,11 @@
 import { ParseError, parseCurriculum } from '@/core/parseCurriculum';
 import { answerWhichProgram, openMap } from '@/lib/messages';
+import { MATCHES } from '@/lib/portal';
 import { saveCurriculum } from '@/lib/storage';
 import { showToast } from '@/lib/toast';
 
 export default defineContentScript({
-  matches: [
-    'https://mystudentportal.uc-bcf.edu.ph/*curriculum_page1.jsp*',
-    'https://mystudentportal.uc-bcf.edu.ph/*curriculum_maintenance_viewall.jsp*',
-    'https://mystudentportal.uc-bcf.edu.ph/*curriculum_viewall_print.jsp*',
-  ],
+  matches: MATCHES.curriculum,
   allFrames: true,
   runAt: 'document_idle',
   async main() {

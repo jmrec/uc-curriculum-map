@@ -1,11 +1,12 @@
 import { ParseError } from '@/core/parseCurriculum';
 import { parseEvaluation } from '@/core/parseEvaluation';
 import { answerWhichProgram, openMap } from '@/lib/messages';
+import { MATCHES } from '@/lib/portal';
 import { saveEvaluation } from '@/lib/storage';
 import { showToast } from '@/lib/toast';
 
 export default defineContentScript({
-  matches: ['https://mystudentportal.uc-bcf.edu.ph/*stud_cur_residency_eval.jsp*'],
+  matches: MATCHES.evaluation,
   allFrames: true,
   runAt: 'document_idle',
   async main() {
