@@ -50,12 +50,12 @@ export async function saveCurriculum(c: Curriculum): Promise<void> {
   });
 }
 
-/** Saving an evaluation makes its program the active one: it's the student's own. */
+/** Evaluations can be saved without the student asking, so they never take over the program being viewed. */
 export async function saveEvaluation(e: Evaluation): Promise<void> {
-  const { evaluations } = await readStore();
+  const { evaluations, activeProgram } = await readStore();
   await browser.storage.local.set({
     evaluations: { ...evaluations, [e.programKey]: e },
-    activeProgram: e.programKey,
+    activeProgram: activeProgram ?? e.programKey,
   });
 }
 
