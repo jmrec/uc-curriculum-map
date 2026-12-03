@@ -15,7 +15,8 @@ document.getElementById('demo-reset')?.addEventListener('click', () => {
 
 applyCachedTheme();
 
-const narrow = matchMedia('(max-width: 40rem)').matches;
+const embedded = document.documentElement.classList.contains('embedded');
+const narrow = matchMedia(embedded ? '(max-width: 30rem)' : '(max-width: 40rem)').matches;
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

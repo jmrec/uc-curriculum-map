@@ -19,6 +19,9 @@ const home = new URL(base, Astro.site).href;
     <link rel="icon" type="image/svg+xml" href={`${base}favicon.svg`} />
     <link rel="sitemap" href={`${base}sitemap-index.xml`} />
     <meta name="color-scheme" content="light dark" />
+    <script is:inline>
+      if (new URLSearchParams(location.search).has('embed')) document.documentElement.classList.add('embedded');
+    </script>
   </head>
   <body class="demo">
     <div class="demo-bar" role="note">
@@ -26,6 +29,7 @@ const home = new URL(base, Astro.site).href;
       <span class="demo-text">
         <span class="demo-wide">This sample student failed CC14. Click it to see the ways to recover, or fail another subject. Changes stay in this tab.</span>
         <span class="demo-narrow">Sample student who failed CC14. The map is best on a computer; on a phone, start with the Overview.</span>
+        <span class="demo-embed">Sample student who failed CC14. Click it to see the ways to recover, or fail another subject.</span>
       </span>
       <span class="demo-actions">
         <button type="button" id="demo-reset">Reset</button>
@@ -125,8 +129,41 @@ const home = new URL(base, Astro.site).href;
     white-space: nowrap;
   }
 
-  .demo-narrow {
+  .demo-narrow,
+  .demo-embed {
     display: none;
+  }
+
+  html.embedded .demo-back,
+  html.embedded .demo-wide,
+  html.embedded .demo-narrow,
+  html.embedded .demo-primary {
+    display: none;
+  }
+
+  html.embedded .demo-embed {
+    display: inline;
+  }
+
+  html.embedded .demo-bar {
+    flex-wrap: nowrap;
+  }
+
+  html.embedded .demo-text {
+    flex-basis: auto;
+    order: 0;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  html.embedded .program-bar .button-link {
+    display: none;
+  }
+
+  html.embedded .sheet {
+    max-height: 40%;
   }
 
   @media (max-width: 40rem) {
