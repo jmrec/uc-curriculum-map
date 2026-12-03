@@ -13,7 +13,10 @@ export function delayText(terms: number) {
 }
 
 export function programName(course: string, major: string) {
-  const short = course.replace(/^BACHELOR OF SCIENCE IN /i, 'BS ').replace(/^BACHELOR OF /i, 'B. ');
+  const short = course
+    .replace(/^BACHELOR OF SCIENCE IN /i, 'BS ')
+    .replace(/^BACHELOR OF ARTS IN /i, 'BA ')
+    .replace(/^BACHELOR OF /i, 'B. ');
   return major ? `${short} – ${major}` : short;
 }
 

@@ -3,9 +3,11 @@ import { parseCurriculum } from '@/core/parseCurriculum';
 import { parseEvaluation } from '@/core/parseEvaluation';
 import type { CodeKey, Curriculum, Evaluation } from '@/core/types';
 import type { StoreShape } from '@/lib/storage';
+import ba from '../../../tests/fixtures/curriculum_ba_behavioral.html?raw';
 import bpe from '../../../tests/fixtures/curriculum_bpe.html?raw';
+import bsbio from '../../../tests/fixtures/curriculum_bsbio.html?raw';
 import bscs from '../../../tests/fixtures/curriculum_bscs.html?raw';
-import bsda from '../../../tests/fixtures/curriculum_bsda.html?raw';
+import bshm from '../../../tests/fixtures/curriculum_bshm_culinary.html?raw';
 import bsit from '../../../tests/fixtures/curriculum_bsit_netsec.html?raw';
 import evaluation from '../../../tests/fixtures/eval_anon.html?raw';
 import sideBar from '../../../tests/fixtures/side_bar.html?raw';
@@ -31,7 +33,7 @@ function midProgram(c: Curriculum, ev: Evaluation, nowIndex: number): Evaluation
 }
 
 export function buildSeed(): StoreShape {
-  const curricula = [bsit, bscs, bsda, bpe].map((html) => parseCurriculum(doc(html)).value);
+  const curricula = [bsit, bscs, bsbio, bshm, ba, bpe].map((html) => parseCurriculum(doc(html)).value);
   const parsed = parseEvaluation(doc(evaluation)).value;
   const currentTerm = parseCurrentTerm(doc(sideBar.replace(/\(\s*\d{2}-\d{2} - \w+ Term\s*\)/, DEMO_TERM)));
   const own = curricula.find((c) => c.programKey === parsed.programKey)!;

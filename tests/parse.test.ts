@@ -41,6 +41,9 @@ describe('parseCurriculum', () => {
     const expected: Record<string, number> = {
       'curriculum_bpe.html': 179,
       'curriculum_bscs.html': 160,
+      'curriculum_bsbio.html': 174,
+      'curriculum_bshm_culinary.html': 185,
+      'curriculum_ba_behavioral.html': 149,
     };
     for (const [file, units] of Object.entries(expected)) {
       const { value: c } = parseCurriculum(loadFixture(file));
@@ -58,7 +61,13 @@ describe('parseCurriculum', () => {
   });
 
   it('parses every sample without throwing', () => {
-    for (const f of ['curriculum_bscs.html', 'curriculum_bsda.html']) {
+    for (const f of [
+      'curriculum_bscs.html',
+      'curriculum_bsda.html',
+      'curriculum_bsbio.html',
+      'curriculum_bshm_culinary.html',
+      'curriculum_ba_behavioral.html',
+    ]) {
       expect(parseCurriculum(loadFixture(f)).value.subjects.length).toBeGreaterThan(30);
     }
   });
