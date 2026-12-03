@@ -16,7 +16,7 @@ import {
 import { CurriculumGraph } from './graph/CurriculumGraph';
 import { Overview, ProgressBrief } from './Overview';
 import { SubjectDetails } from './SubjectDetails';
-import { NotYours, PetitionToggle, programName } from './ui';
+import { NotYours, OrderToggle, PetitionToggle, programName } from './ui';
 import { useAnalysis, type Analysis } from './useAnalysis';
 import { applyTheme } from './theme';
 import { CURRICULUM_SELECTION, PORTAL_HOME } from '@/lib/portal';
@@ -151,6 +151,7 @@ function Program({ store, programKey, view }: { store: StoreShape; programKey: P
               {editing ? 'Done' : 'Edit links'}
             </button>
             <PetitionToggle on={a.petitions} />
+            <OrderToggle order={a.order} />
             {editing && !message && (
               <span className="muted">
                 Drag from a prerequisite's right dot to the subject that needs it. Click a line to remove it.

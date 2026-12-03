@@ -36,9 +36,12 @@ export function CurriculumGraph({
   onAddEdge: (from: CodeKey, to: CodeKey) => void;
   onRemoveEdge: (from: CodeKey, to: CodeKey) => void;
 }) {
-  const { g, sc, chain, impact, plan: p, mine, now, userEdges, changes } = a;
-  // Portal links only, so editing links never moves subjects.
-  const layout = useMemo(() => layoutGraph(buildGraph(g.curriculum)), [g.curriculum]);
+  const { g, sc, chain, impact, plan: p, mine, now, userEdges, changes, order, blocked } = a;
+  // Portal links only, so editing links never moves subjects (unless they change the blocking order).
+  const layout = useMemo(
+    () => layoutGraph(buildGraph(g.curriculum), DEFAULT_LAYOUT, order === 'blocking' ? blocked : undefined),
+    [g.curriculum, order, blocked],
+  );
   const [hovered, setHovered] = useState<CodeKey | null>(null);
   // Delayed so moving between subjects doesn't flash the whole graph.
   const leaveTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);

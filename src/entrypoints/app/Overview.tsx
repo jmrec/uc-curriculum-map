@@ -2,15 +2,17 @@ import { termLabel } from '@/core/terms';
 import type { StoreShape } from '@/lib/storage';
 import { LinksSection } from './LinksSection';
 import type { Analysis } from './useAnalysis';
-import { Comparison, delayText, PetitionToggle, RetakeOptions, StatusSelect } from './ui';
+import { blocksText, Comparison, delayText, OrderToggle, PetitionToggle, RetakeOptions, StatusSelect } from './ui';
 
 export function Overview({ a, store }: { a: Analysis; store: StoreShape }) {
-  const { g, sc, chain, plan: p, actual, impact, recovery, mine, now, curriculum, name, petitions } = a;
+  const { g, sc, chain, plan: p, actual, impact, recovery, mine, now, curriculum, name, petitions, order, blocked } = a;
+  const byBlocking = order === 'blocking';
 
   const critical = [...impact.entries()]
     // Failed subjects get retake options instead.
     .filter(([k, i]) => i.delay > 0 && sc.status.get(k) !== 'failed' && sc.status.get(k) !== 'deficient')
     .sort((x, y) => g.subjects.get(x[0])!.term - g.subjects.get(y[0])!.term);
+  if (byBlocking) critical.sort((x, y) => blocked.get(y[0])! - blocked.get(x[0])!);
   const passedCount = sc.planOptions.passed.size;
   const remaining = curriculum.subjects.length - passedCount;
 
@@ -18,6 +20,7 @@ export function Overview({ a, store }: { a: Analysis; store: StoreShape }) {
     <div className="overview">
       <div className="overview-tools">
         <PetitionToggle on={petitions} />
+        <OrderToggle order={order} />
         <span className="muted">
           {petitions
             ? 'Plans may take a subject outside its usual term: petition for it to be opened, or cross-enroll where another college runs it.'
@@ -87,7 +90,10 @@ export function Overview({ a, store }: { a: Analysis; store: StoreShape }) {
             <tbody>
               {critical.map(([k, i]) => (
                 <tr key={k} className={chain.nodes.has(k) ? 'on-chain' : undefined}>
-                  <td title={`${g.subjects.get(k)!.name} · ${termLabel(curriculum, p.termOf.get(k)!)}`}>{name(k)}</td>
+                  <td title={`${g.subjects.get(k)!.name} · ${termLabel(curriculum, p.termOf.get(k)!)}`}>
+                    {name(k)}
+                    {byBlocking && blocked.get(k)! > 0 && <div className="muted">{blocksText(blocked.get(k)!)}</div>}
+                  </td>
                   <td>{delayText(i.delay)}</td>
                   {petitions && (
                     <td>
@@ -116,10 +122,12 @@ export function Overview({ a, store }: { a: Analysis; store: StoreShape }) {
 }
 
 function SubjectList({ a }: { a: Analysis }) {
-  const { g, sc, plan: p, mine, programKey, name } = a;
+  const { g, sc, plan: p, mine, programKey, name, order, blocked } = a;
   const c = g.curriculum;
+  const byBlocking = order === 'blocking';
   const byTerm = new Map<number, typeof c.subjects>();
   for (const s of c.subjects) byTerm.set(s.term, [...(byTerm.get(s.term) ?? []), s]);
+  if (byBlocking) for (const list of byTerm.values()) list.sort((x, y) => blocked.get(y.key)! - blocked.get(x.key)!);
 
   return (
     <section>
@@ -138,6 +146,7 @@ function SubjectList({ a }: { a: Analysis }) {
                   <div className="subj">
                     <strong>{s.code}</strong>
                     <span className="muted">{s.name.toLowerCase()}</span>
+                    {byBlocking && blocked.get(s.key)! > 0 && <span className="note">{blocksText(blocked.get(s.key)!)}</span>}
                     {blockers && <span className="note">needs {blockers.map(name).join(', ')}</span>}
                     {at !== undefined && at !== s.term && st === 'blocked' && (
                       <span className="note">→ {termLabel(c, at)}</span>

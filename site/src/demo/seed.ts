@@ -47,6 +47,7 @@ export function buildSeed(): StoreShape {
     currentTerm,
     activeProgram: ev.programKey,
     petitions: true,
+    order: 'term',
     theme: 'system',
   };
 }

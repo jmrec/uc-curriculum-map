@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import type { Graph } from '@/core/graph';
 import { onTimeFinish, retakeOptions } from '@/core/plan';
-import { setPetitions } from '@/lib/storage';
+import { setOrder, setPetitions, type Order } from '@/lib/storage';
 import type { EffectiveStatus, Override, Scenario } from '@/core/scenario';
 import { termLabel } from '@/core/terms';
 import type { CodeKey, Curriculum, Evaluation, ProgramKey } from '@/core/types';
@@ -138,7 +138,7 @@ export function PetitionToggle({ on }: { on: boolean }) {
   return (
     <button
       type="button"
-      className="petition-toggle"
+      className="setting-toggle"
       aria-pressed={on}
       title={
         on
@@ -150,4 +150,23 @@ export function PetitionToggle({ on }: { on: boolean }) {
       Petition / cross-enroll: {on ? 'on' : 'off'}
     </button>
   );
+}
+
+export function OrderToggle({ order }: { order: Order }) {
+  const on = order === 'blocking';
+  return (
+    <button
+      type="button"
+      className="setting-toggle"
+      aria-pressed={on}
+      title="Within each term, put the subjects that block the most later subjects at the top."
+      onClick={() => setOrder(on ? 'term' : 'blocking')}
+    >
+      Most blocking first
+    </button>
+  );
+}
+
+export function blocksText(n: number) {
+  return `blocks ${n} subject${n === 1 ? '' : 's'}`;
 }

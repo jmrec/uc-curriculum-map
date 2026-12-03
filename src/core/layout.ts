@@ -19,8 +19,15 @@ export interface Layout {
 
 export const DEFAULT_LAYOUT: LayoutOptions = { columnWidth: 214, rowHeight: 72, top: 48 };
 
-/** Term columns, rows ordered to reduce edge crossings (barycenter sweeps); unlinked subjects sink to the bottom. */
-export function layoutGraph(g: Graph, opts: LayoutOptions = DEFAULT_LAYOUT): Layout {
+/**
+ * Term columns, rows ordered to reduce edge crossings (barycenter sweeps); unlinked subjects sink to the bottom.
+ * With `rank`, each column is then sorted highest rank first, ties keeping that order.
+ */
+export function layoutGraph(
+  g: Graph,
+  opts: LayoutOptions = DEFAULT_LAYOUT,
+  rank?: ReadonlyMap<CodeKey, number>,
+): Layout {
   const lastTerm = Math.max(...g.curriculum.subjects.map((s) => s.term));
   const columns: CodeKey[][] = Array.from({ length: lastTerm + 1 }, () => []);
   for (const s of g.curriculum.subjects) columns[s.term]!.push(s.key);
@@ -55,6 +62,10 @@ export function layoutGraph(g: Graph, opts: LayoutOptions = DEFAULT_LAYOUT): Lay
     for (const col of [...columns].reverse()) sortBy(col, (k) => dependentsOf(g, k));
   }
   for (const col of columns) sortBy(col, (k) => prereqsOf(g, k));
+  if (rank) {
+    for (const col of columns) col.sort((a, b) => (rank.get(b) ?? 0) - (rank.get(a) ?? 0));
+    index();
+  }
 
   const positions = new Map<CodeKey, { x: number; y: number }>();
   columns.forEach((col, term) => {

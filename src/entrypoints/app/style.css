@@ -607,8 +607,8 @@ h3 {
   font-size: 14px;
 }
 
-.petition-toggle[aria-pressed='true'],
-.graph-tools > .petition-toggle[aria-pressed='true'] {
+.setting-toggle[aria-pressed='true'],
+.graph-tools > .setting-toggle[aria-pressed='true'] {
   background: var(--surface);
   color: var(--accent);
   border-color: var(--accent);

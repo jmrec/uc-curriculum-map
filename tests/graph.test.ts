@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   ancestors,
+  blockedCounts,
   buildGraph,
   CycleError,
   descendants,
@@ -19,6 +20,15 @@ describe('graph structure', () => {
     const g = buildGraph(bsit());
     expect(ancestors(g, k('CC14'))).toEqual(new Set([k('CC5'), k('CC13'), k('CC3'), k('CC2')]));
     expect(descendants(g, k('CC14'))).toEqual(new Set([k('CC16'), k('CIT4'), k('CC17'), k('CC6')]));
+  });
+
+  it('counts the subjects each subject blocks, ignoring passed ones', () => {
+    const g = buildGraph(bsit());
+    expect(blockedCounts(g).get(k('CC14'))).toBe(4);
+    const passed = new Set([k('CC14'), k('CC16')]);
+    const counts = blockedCounts(g, passed);
+    expect(counts.get(k('CC14'))).toBe(0);
+    expect(counts.get(k('CC5'))).toBe(blockedCounts(g).get(k('CC5'))! - 2);
   });
 
   it('finds the longest prerequisite chain', () => {

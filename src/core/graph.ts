@@ -106,6 +106,17 @@ export function descendants(g: Graph, key: CodeKey): Set<CodeKey> {
   return walk(key, g.dependents);
 }
 
+/** Subjects not yet passed that need each subject, directly or through a chain. Passed subjects block nothing. */
+export function blockedCounts(g: Graph, passed: ReadonlySet<CodeKey> = new Set()): Map<CodeKey, number> {
+  const counts = new Map<CodeKey, number>();
+  for (const k of g.topo) {
+    let n = 0;
+    if (!passed.has(k)) for (const d of descendants(g, k)) if (!passed.has(d)) n++;
+    counts.set(k, n);
+  }
+  return counts;
+}
+
 function walk(start: CodeKey, next: Map<CodeKey, CodeKey[]>): Set<CodeKey> {
   const seen = new Set<CodeKey>();
   const queue = [...(next.get(start) ?? [])];

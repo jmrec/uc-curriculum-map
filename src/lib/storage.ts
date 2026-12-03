@@ -20,10 +20,13 @@ export interface StoreShape {
   activeProgram: ProgramKey | null;
   /** Whether plans may use petitions and cross-enrolling. */
   petitions: boolean;
+  /** How subjects are ordered within a term: as the portal lists them, or most blocking first. */
+  order: Order;
   theme: Theme;
 }
 
 export type Theme = 'system' | 'light' | 'dark';
+export type Order = 'term' | 'blocking';
 
 const DEFAULTS: StoreShape = {
   curricula: {},
@@ -34,6 +37,7 @@ const DEFAULTS: StoreShape = {
   currentTerm: null,
   activeProgram: null,
   petitions: true,
+  order: 'term',
   theme: 'system',
 };
 
@@ -69,6 +73,10 @@ export async function setActiveProgram(key: ProgramKey): Promise<void> {
 
 export async function setPetitions(on: boolean): Promise<void> {
   await browser.storage.local.set({ petitions: on });
+}
+
+export async function setOrder(order: Order): Promise<void> {
+  await browser.storage.local.set({ order });
 }
 
 export async function setTheme(theme: Theme): Promise<void> {
